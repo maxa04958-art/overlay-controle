@@ -33,18 +33,20 @@ public class BotoesService extends AccessibilityService implements InputManager.
     }
 
     private void atualizar() {
-        boolean controle = false;
+        boolean controle = false, teclado = false;
         for (int id : entradas.getInputDeviceIds()) {
             InputDevice d = entradas.getInputDevice(id);
-            if (d != null && !d.isVirtual() && d.isExternal()
-                    && (d.supportsSource(InputDevice.SOURCE_GAMEPAD)
+            if (d == null || d.isVirtual() || !d.isExternal()) continue;
+            if (d.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC) teclado = true;
+            if ((d.supportsSource(InputDevice.SOURCE_GAMEPAD)
                     || d.supportsSource(InputDevice.SOURCE_JOYSTICK))) {
                 controle = true;
                 painel.modelo(d);
             }
         }
-        if (!controle) painel.soltarTudo();
-        painel.setVisibility(controle ? View.VISIBLE : View.GONE);
+        painel.soltarTudo();
+        if (!controle && teclado) painel.teclado();
+        painel.setVisibility(controle || teclado ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -56,6 +58,12 @@ public class BotoesService extends AccessibilityService implements InputManager.
         if (painel != null && doControle && (KeyEvent.isGamepadButton(k) || direcional)) {
             painel.modelo(d);
             painel.tecla(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN);
+        }
+        boolean doTeclado = !doControle && d != null && d.isExternal()
+                && d.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+        if (painel != null && doTeclado) {
+            painel.teclado();
+            painel.tecla(k, e.getAction() == KeyEvent.ACTION_DOWN);
         }
         return false; // deixa o botão chegar normalmente no jogo
     }

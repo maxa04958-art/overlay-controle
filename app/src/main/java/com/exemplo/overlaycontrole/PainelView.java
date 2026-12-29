@@ -16,13 +16,18 @@ public class PainelView extends View {
     private final Paint tinta = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Set<Integer> apertados = new HashSet<>();
 
-    public static final int XBOX = 0, PLAYSTATION = 1, NINTENDO = 2, GAMECUBE = 3, JOYCON = 4;
+    public static final int XBOX = 0, PLAYSTATION = 1, NINTENDO = 2, GAMECUBE = 3, JOYCON = 4, TECLADO = 5;
     private int tipo = XBOX;
 
     private boolean oitoBitDo;
     private String outro = "";
 
     public PainelView(Context c) { super(c); }
+
+    public void teclado() {
+        tipo = TECLADO;
+        invalidate();
+    }
 
     public void modelo(InputDevice d) {
         int marca = d.getVendorId();
@@ -42,7 +47,7 @@ public class PainelView extends View {
         // mostra o nome de botoes que o painel ainda nao desenha, para mapear depois
         boolean desenhado = (codigo >= KeyEvent.KEYCODE_DPAD_UP && codigo <= KeyEvent.KEYCODE_DPAD_RIGHT)
                 || (codigo >= KeyEvent.KEYCODE_BUTTON_A && codigo <= KeyEvent.KEYCODE_BUTTON_SELECT);
-        if (apertada && !desenhado) outro = KeyEvent.keyCodeToString(codigo).replace("KEYCODE_", "");
+        if (apertada && !desenhado && tipo != TECLADO) outro = KeyEvent.keyCodeToString(codigo).replace("KEYCODE_", "");
         invalidate();
     }
 
@@ -77,7 +82,48 @@ public class PainelView extends View {
     protected void onDraw(Canvas c) {
         c.scale(getWidth() / 300f, getHeight() / 110f);
         c.drawColor(0xCC000000);
-        if (tipo == GAMECUBE) gamecube(c); else comum(c);
+        if (tipo == TECLADO) desenharTeclado(c);
+        else if (tipo == GAMECUBE) gamecube(c);
+        else comum(c);
+    }
+
+    private void chave(Canvas c, float x, float y, float largura, String nome, int... codigos) {
+        estilo(0xFFFFFFFF, codigos);
+        c.drawRoundRect(x, y, x + largura, y + 20, 3, 3, tinta);
+        boolean aceso = false;
+        for (int k : codigos) aceso |= apertados.contains(k);
+        tinta.setStyle(Paint.Style.FILL);
+        tinta.setColor(aceso ? 0xFF000000 : 0xFFFFFFFF);
+        tinta.setTextAlign(Paint.Align.CENTER);
+        tinta.setTextSize(9);
+        c.drawText(nome, x + largura / 2, y + 13, tinta);
+    }
+
+    /** So teclas comuns de jogo, para nao exibir tudo o que e digitado. */
+    private void desenharTeclado(Canvas c) {
+        chave(c, 8, 8, 26, "Esc", KeyEvent.KEYCODE_ESCAPE);
+        String[] numeros = {"1", "2", "3", "4"};
+        for (int i = 0; i < 4; i++) {
+            chave(c, 40 + i * 26, 8, 22, numeros[i], KeyEvent.KEYCODE_1 + i);
+        }
+        chave(c, 8, 32, 30, "Tab", KeyEvent.KEYCODE_TAB);
+        chave(c, 42, 32, 22, "Q", KeyEvent.KEYCODE_Q);
+        chave(c, 68, 32, 22, "W", KeyEvent.KEYCODE_W);
+        chave(c, 94, 32, 22, "E", KeyEvent.KEYCODE_E);
+        chave(c, 120, 32, 22, "R", KeyEvent.KEYCODE_R);
+        chave(c, 8, 56, 38, "Shift", KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT);
+        chave(c, 50, 56, 22, "A", KeyEvent.KEYCODE_A);
+        chave(c, 76, 56, 22, "S", KeyEvent.KEYCODE_S);
+        chave(c, 102, 56, 22, "D", KeyEvent.KEYCODE_D);
+        chave(c, 128, 56, 22, "F", KeyEvent.KEYCODE_F);
+        chave(c, 8, 80, 38, "Ctrl", KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT);
+        chave(c, 50, 80, 120, "Espa\u00e7o", KeyEvent.KEYCODE_SPACE);
+
+        chave(c, 236, 56, 22, "\u2191", KeyEvent.KEYCODE_DPAD_UP);
+        chave(c, 210, 80, 22, "\u2190", KeyEvent.KEYCODE_DPAD_LEFT);
+        chave(c, 236, 80, 22, "\u2193", KeyEvent.KEYCODE_DPAD_DOWN);
+        chave(c, 262, 80, 22, "\u2192", KeyEvent.KEYCODE_DPAD_RIGHT);
+        chave(c, 236, 8, 48, "Enter", KeyEvent.KEYCODE_ENTER);
     }
 
     private void botao(Canvas c, float x, float y, float raio, int cor, String letra, int codigo) {
