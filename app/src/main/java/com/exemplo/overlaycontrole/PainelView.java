@@ -16,7 +16,7 @@ public class PainelView extends View {
     private final Paint tinta = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Set<Integer> apertados = new HashSet<>();
 
-    public static final int XBOX = 0, PLAYSTATION = 1, NINTENDO = 2, GAMECUBE = 3;
+    public static final int XBOX = 0, PLAYSTATION = 1, NINTENDO = 2, GAMECUBE = 3, JOYCON = 4;
     private int tipo = XBOX;
 
     private boolean oitoBitDo;
@@ -29,6 +29,8 @@ public class PainelView extends View {
         oitoBitDo = marca == 0x2dc8 || d.getName().toLowerCase(Locale.ROOT).contains("8bitdo");
         if (d.getName().toLowerCase(Locale.ROOT).contains("gamecube")
                 || (marca == 0x057e && d.getProductId() == 0x0337)) tipo = GAMECUBE;
+        else if (d.getName().contains("Joy-Con") || (marca == 0x057e
+                && (d.getProductId() == 0x2006 || d.getProductId() == 0x2007))) tipo = JOYCON;
         else if (marca == 0x054c) tipo = PLAYSTATION;
         else if (marca == 0x057e) tipo = NINTENDO;
         else tipo = XBOX;
@@ -134,13 +136,22 @@ public class PainelView extends View {
         tinta.setTextSize(9);
         c.drawText(outro, 144, 104, tinta);
 
+        if (tipo == JOYCON) {
+            // faixas azul (esquerdo) e vermelha (direito)
+            tinta.setStyle(Paint.Style.FILL);
+            tinta.setColor(0xFF00C3E3);
+            c.drawRect(0, 0, 5, 110, tinta);
+            tinta.setColor(0xFFFF4554);
+            c.drawRect(295, 0, 300, 110, tinta);
+        }
+
         // ordem: baixo, direita, esquerda, cima
         String[] l = {"A", "B", "X", "Y"};
         int[] cor = {0xFF40C080, 0xFFF05A40, 0xFF4090F0, 0xFFFFE640};
         if (tipo == PLAYSTATION) {
             l = new String[]{"\u2715", "\u25CB", "\u25A1", "\u25B3"};
             cor = new int[]{0xFF70A0F0, 0xFFF06060, 0xFFE080C0, 0xFF50D0A0};
-        } else if (tipo == NINTENDO) {
+        } else if (tipo == NINTENDO || tipo == JOYCON) {
             l = new String[]{"B", "A", "Y", "X"};
             cor = new int[]{0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF};
         }
