@@ -19,10 +19,14 @@ public class PainelView extends View {
     public static final int XBOX = 0, PLAYSTATION = 1, NINTENDO = 2, GAMECUBE = 3;
     private int tipo = XBOX;
 
+    private boolean oitoBitDo;
+    private String outro = "";
+
     public PainelView(Context c) { super(c); }
 
     public void modelo(InputDevice d) {
         int marca = d.getVendorId();
+        oitoBitDo = marca == 0x2dc8 || d.getName().toLowerCase(Locale.ROOT).contains("8bitdo");
         if (d.getName().toLowerCase(Locale.ROOT).contains("gamecube")
                 || (marca == 0x057e && d.getProductId() == 0x0337)) tipo = GAMECUBE;
         else if (marca == 0x054c) tipo = PLAYSTATION;
@@ -33,6 +37,10 @@ public class PainelView extends View {
 
     public void tecla(int codigo, boolean apertada) {
         if (apertada) apertados.add(codigo); else apertados.remove(codigo);
+        // mostra o nome de botoes que o painel ainda nao desenha, para mapear depois
+        boolean desenhado = (codigo >= KeyEvent.KEYCODE_DPAD_UP && codigo <= KeyEvent.KEYCODE_DPAD_RIGHT)
+                || (codigo >= KeyEvent.KEYCODE_BUTTON_A && codigo <= KeyEvent.KEYCODE_BUTTON_SELECT);
+        if (apertada && !desenhado) outro = KeyEvent.keyCodeToString(codigo).replace("KEYCODE_", "");
         invalidate();
     }
 
@@ -85,6 +93,16 @@ public class PainelView extends View {
         c.drawRoundRect(x, 10, x + 44, 22, 4, 4, tinta);
     }
 
+    private void extra(Canvas c, float x, String nome, int codigo) {
+        estilo(0xFFB070F0, codigo);
+        c.drawRoundRect(x, 10, x + 32, 22, 4, 4, tinta);
+        tinta.setStyle(Paint.Style.FILL);
+        tinta.setColor(0xFFFFFFFF);
+        tinta.setTextAlign(Paint.Align.CENTER);
+        tinta.setTextSize(9);
+        c.drawText(nome, x + 16, 19, tinta);
+    }
+
     private void seta(Canvas c, float x, float y, int codigo) {
         estilo(0xFFFFFFFF, codigo);
         c.drawRect(x - 6, y - 6, x + 6, y + 6, tinta);
@@ -105,6 +123,16 @@ public class PainelView extends View {
         botao(c, 182, 80, 20, 0xFFFFFFFF, "R", KeyEvent.KEYCODE_BUTTON_THUMBR);
         botao(c, 131, 45, 8, 0xFFFFFFFF, "-", KeyEvent.KEYCODE_BUTTON_SELECT);
         botao(c, 157, 45, 8, 0xFFFFFFFF, "+", KeyEvent.KEYCODE_BUTTON_START);
+
+        if (oitoBitDo) {
+            extra(c, 114, "L4", KeyEvent.KEYCODE_BUTTON_C);
+            extra(c, 154, "R4", KeyEvent.KEYCODE_BUTTON_Z);
+        }
+        tinta.setStyle(Paint.Style.FILL);
+        tinta.setColor(0xFFFFFFFF);
+        tinta.setTextAlign(Paint.Align.CENTER);
+        tinta.setTextSize(9);
+        c.drawText(outro, 144, 104, tinta);
 
         // ordem: baixo, direita, esquerda, cima
         String[] l = {"A", "B", "X", "Y"};
