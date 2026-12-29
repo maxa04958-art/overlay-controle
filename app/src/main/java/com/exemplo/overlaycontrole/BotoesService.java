@@ -38,7 +38,10 @@ public class BotoesService extends AccessibilityService implements InputManager.
             InputDevice d = entradas.getInputDevice(id);
             if (d != null && !d.isVirtual() && d.isExternal()
                     && (d.supportsSource(InputDevice.SOURCE_GAMEPAD)
-                    || d.supportsSource(InputDevice.SOURCE_JOYSTICK))) controle = true;
+                    || d.supportsSource(InputDevice.SOURCE_JOYSTICK))) {
+                controle = true;
+                painel.modelo(d);
+            }
         }
         if (!controle) painel.soltarTudo();
         painel.setVisibility(controle ? View.VISIBLE : View.GONE);
@@ -46,7 +49,12 @@ public class BotoesService extends AccessibilityService implements InputManager.
 
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
-        if (painel != null && KeyEvent.isGamepadButton(e.getKeyCode())) {
+        InputDevice d = e.getDevice();
+        boolean doControle = d != null && d.supportsSource(InputDevice.SOURCE_GAMEPAD);
+        int k = e.getKeyCode();
+        boolean direcional = k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (painel != null && doControle && (KeyEvent.isGamepadButton(k) || direcional)) {
+            painel.modelo(d);
             painel.tecla(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN);
         }
         return false; // deixa o botão chegar normalmente no jogo
