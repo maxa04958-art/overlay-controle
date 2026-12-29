@@ -33,6 +33,12 @@ public class MainActivity extends Activity {
         desligar.setText("Desligar");
         desligar.setOnClickListener(v -> stopService(new Intent(this, OverlayService.class)));
 
+        Button botoes = new Button(this);
+        botoes.setText("Ativar painel de botões");
+        botoes.setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+
+        tela.addView(botoes);
         tela.addView(ligar);
         tela.addView(desligar);
         setContentView(tela);
